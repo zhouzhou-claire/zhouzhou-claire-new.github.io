@@ -1,0 +1,231 @@
+/* 全局重置与基础样式 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+
+body {
+  background-color: #e6f3e9; /* 绿色调背景 */
+  color: #333;
+  min-height: 100vh;
+  overflow-x: hidden; /* 防止水平滚动 */
+}
+
+/* 应用容器 */
+.app-container {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* AI提示词区域样式 - 固定在左侧 */
+
+.prompt-container {
+  width: 250px;
+  background-color: #f0f7f2;
+  border: 1px solid #28a745; /* 完整框线 */
+  border-radius: 8px;
+  padding: 20px;
+  
+  /* 关键：正确的定位设置 */
+  position: fixed;
+  top: 30px; /* 距离顶部的距离 */
+  left: 30px; /* 距离左侧的距离 */
+  /* 必须删除 bottom: 0; 否则会强制撑满高度 */
+  
+  max-height: 2000px; /* 现在会生效 */
+  min-height: auto; /* 不强制最小高度 */
+  overflow-y: auto; /* 内容超过max-height时出现滚动条 */
+
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1); /* 轻微阴影增强立体感 */
+}
+
+/* 一键生成按钮样式 */
+.generate-all-btn {
+  width: 100%;
+  padding: 10px;
+  background-color: #28a745;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: bold;
+  margin-top: 10px;
+  transition: background-color 0.3s;
+}
+
+.generate-all-btn:hover {
+  background-color: #218838;
+}
+
+.prompt-title {
+  font-size: 18px;
+  margin-bottom: 15px;
+  font-weight: bold;
+  color: #28a745; /* 绿色标题 */
+  border-bottom: 1px solid #d4e6dc;
+  padding-bottom: 8px;
+}
+
+.prompt-input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+  min-height: 120px;
+  resize: vertical;
+  margin-bottom: 15px;
+}
+
+.prompt-note {
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 15px;
+  line-height: 1.5;
+}
+
+/* 右侧表单滚动区域 */
+.form-scroll-container {
+  flex: 1;
+  margin-left: 300px; /* 与左侧固定区域宽度相同 */
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* 表单容器样式 - 统一所有表单的样式 */
+.form-container {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  overflow: hidden;
+  width: 100%;
+}
+
+.card-header {
+  background-color: #28a745; /* 强调色 */
+  color: #fff;
+  padding: 16px;
+  font-size: 18px;
+  border-bottom: 1px solid #eee;
+}
+
+.card-body {
+  padding: 24px;
+}
+
+.form-group {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+label {
+  width: 140px;
+  text-align: right;
+  margin-right: 12px;
+  color: #666;
+  font-size: 14px;
+}
+
+input {
+  flex: 1;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+  min-width: 0; /* 防止输入框溢出 */
+}
+
+/* 可编辑状态样式 */
+input.editable {
+  border-color: #28a745;
+  background-color: #f8fff8;
+}
+
+/* 按钮组样式 */
+.button-group {
+  margin-left: 152px; /* label宽度(140px) + margin-right(12px) */
+  margin-top: 20px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap; /* 确保按钮在小屏幕上不会溢出 */
+}
+
+button {
+  padding: 8px 24px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  background-color: #28a745;
+  color: #fff;
+  transition: all 0.3s ease;
+  font-size: 14px;
+}
+
+button:hover {
+  background-color: #218838;
+}
+
+/* 状态消息样式 */
+.status-message {
+  margin-left: 152px; /* label宽度(140px) + margin-right(12px) */
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 4px;
+  display: none;
+  font-size: 14px;
+}
+
+.success {
+  background-color: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+  display: block;
+}
+
+.error {
+  background-color: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+  display: block;
+}
+
+/* 响应式调整 - 在小屏幕上优化显示 */
+@media (max-width: 768px) {
+  .app-container {
+    flex-direction: column;
+  }
+  
+  .prompt-container {
+    width: 100%;
+    position: static;
+    border-right: none;
+    border-bottom: 1px solid #28a745;
+    max-height: 300px;
+  }
+  
+  .form-scroll-container {
+    margin-left: 0;
+    padding: 15px;
+  }
+  
+  .form-group {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  label {
+    width: 100%;
+    text-align: left;
+    margin-bottom: 5px;
+  }
+  
+  .button-group, .status-message {
+    margin-left: 0;
+  }
+}

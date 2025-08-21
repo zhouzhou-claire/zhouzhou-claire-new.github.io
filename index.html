@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>药材种植信息录入</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- 左侧固定AI提示词区域 -->
+    <div class="prompt-container">
+      <div class="prompt-title">AI 提示词</div>
+      <textarea id="aiPrompt" class="prompt-input" placeholder="请输入药材相关信息，至少包含药材名称，例如：玫瑰，需要生成种植信息"></textarea>
+      <div class="prompt-note">
+        提示：输入越详细，生成结果越精准。可包含药材名称、种植地区、农户信息等内容。
+      </div>
+      <!-- 一键生成按钮 -->
+      <button onclick="generateAllData()" class="generate-all-btn">一键生成所有表单数据</button>
+    </div>
+
+    <!-- 右侧表单滚动区域 -->
+    <div class="form-scroll-container">
+      <!-- 药材种植信息表单 -->
+      <div class="form-container">
+        <div class="card-header">药材种植信息录入</div>
+        <div class="card-body">
+          <div class="form-group">
+            <label for="batchNumber">批次号：</label>
+            <input type="text" id="batchNumber" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="medicineName">药材名称：</label>
+            <input type="text" id="medicineName" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="plantingMethod">种植方式：</label>
+            <input type="text" id="plantingMethod" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="plantingTime">种植时间：</label>
+            <input type="text" id="plantingTime" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="plantingArea">种植面积(亩)：</label>
+            <input type="text" id="plantingArea" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="farmerInfo">农户信息：</label>
+            <input type="text" id="farmerInfo" class="editable">
+          </div>
+
+          <div id="statusMessage" class="status-message"></div>
+
+          <div class="button-group">
+            <button onclick="generateData()">调用 Dify 生成数据</button>
+            <button onclick="saveToDb()">保存到数据库</button>
+            <button onclick="clearForm()">清除表单</button>
+          </div>
+        </div>
+      </div>
+      <!-- 种苗处理信息表单 -->
+      <div class="form-container">
+        <div class="card-header">种苗处理信息录入</div>
+        <div class="card-body">
+          <div class="form-group">
+            <label for="seedlingBatchNumber">批次号：</label>
+            <input type="text" id="seedlingBatchNumber" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="seedlingMedicineName">药材名称：</label>
+            <input type="text" id="seedlingMedicineName" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="propagationMaterial">繁殖材料：</label>
+            <input type="text" id="propagationMaterial" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="processingTime">处理时间：</label>
+            <input type="text" id="processingTime" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="processingMethod">处理方式：</label>
+            <input type="text" id="processingMethod" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="processingInstructions">处理说明：</label>
+            <input type="text" id="processingInstructions" class="editable">
+          </div>
+
+          <div id="seedlingStatusMessage" class="status-message"></div>
+
+          <div class="button-group">
+            <button onclick="generateSeedlingData()">调用 Dify 生成数据</button>
+            <button onclick="saveSeedlingToDb()">保存到数据库</button>
+            <button onclick="clearSeedlingForm()">清除表单</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 播种/移栽信息表单 -->
+      <div class="form-container">
+        <div class="card-header">播种/移栽信息录入</div>
+        <div class="card-body">
+          <div class="form-group">
+            <label for="sowingBatchNumber">批次号：</label>
+            <input type="text" id="sowingBatchNumber" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="sowingMedicineName">药材名称：</label>
+            <input type="text" id="sowingMedicineName" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="sowingTime">时间：</label>
+            <input type="text" id="sowingTime" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="sowingMethod">播种方式：</label>
+            <input type="text" id="sowingMethod" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="sowingAmount">播种量(kg/亩)：</label>
+            <input type="text" id="sowingAmount" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="transplantingAmount">移栽量(株/亩)：</label>
+            <input type="text" id="transplantingAmount" class="editable">
+          </div>
+
+          <div id="sowingStatusMessage" class="status-message"></div>
+
+          <div class="button-group">
+            <button onclick="generateSowingData()">调用 Dify 生成数据</button>
+            <button onclick="saveSowingToDb()">保存到数据库</button>
+            <button onclick="clearSowingForm()">清除表单</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 灌溉信息表单 -->
+      <div class="form-container">
+        <div class="card-header">灌溉信息录入</div>
+        <div class="card-body">
+          <div class="form-group">
+            <label for="irrigationBatchNumber">批次号：</label>
+            <input type="text" id="irrigationBatchNumber" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="irrigationMedicineName">药材名称：</label>
+            <input type="text" id="irrigationMedicineName" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="irrigationTime">灌溉时间：</label>
+            <input type="text" id="irrigationTime" class="editable" >
+          </div>
+          <div class="form-group">
+            <label for="irrigationMethod">灌溉方式：</label>
+            <input type="text" id="irrigationMethod" class="editable">
+          </div>
+
+          <div id="irrigationStatusMessage" class="status-message"></div>
+
+          <div class="button-group">
+            <button onclick="generateIrrigationData()">调用 Dify 生成数据</button>
+            <button onclick="saveIrrigationToDb()">保存到数据库</button>
+            <button onclick="clearIrrigationForm()">清除表单</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 施肥信息表单 -->
+      <div class="form-container">
+        <div class="card-header">施肥信息录入</div>
+        <div class="card-body">
+          <div class="form-group">
+            <label for="fertilizingBatchNumber">批次号：</label>
+            <input type="text" id="fertilizingBatchNumber" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="fertilizingMedicineName">药材名称：</label>
+            <input type="text" id="fertilizingMedicineName" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="fertilizationMethod">施肥方式：</label>
+            <input type="text" id="fertilizationMethod" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="fertilizerType">肥料种类：</label>
+            <input type="text" id="fertilizerType" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="applicationTime">施用时间：</label>
+            <input type="text" id="applicationTime" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="fertilizerAmount">施肥量/亩：</label>
+            <input type="text" id="fertilizerAmount" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="fertilizerUnit">计量单位：</label>
+            <input type="text" id="fertilizerUnit" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="registrationNumber">登记证号：</label>
+            <input type="text" id="registrationNumber" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="manufacturer">生产厂家：</label>
+            <input type="text" id="manufacturer" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="productionDate">生产日期：</label>
+            <input type="text" id="productionDate" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="purchaseDate">采购日期：</label>
+            <input type="text" id="purchaseDate" class="editable">
+          </div>
+
+          <div id="fertilizingStatusMessage" class="status-message"></div>
+
+          <div class="button-group">
+            <button onclick="generateFertilizingData()">调用 Dify 生成数据</button>
+            <button onclick="saveFertilizingToDb()">保存到数据库</button>
+            <button onclick="clearFertilizingForm()">清除表单</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 除草信息表单 -->
+      <div class="form-container">
+        <div class="card-header">除草信息录入</div>
+        <div class="card-body">
+          <div class="form-group">
+            <label for="weedingBatchNumber">批次号：</label>
+            <input type="text" id="weedingBatchNumber" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="weedingMedicineName">药材名称：</label>
+            <input type="text" id="weedingMedicineName" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="mainWeedSpecies">主要杂草种类：</label>
+            <input type="text" id="mainWeedSpecies" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="weedingTime">除草时间：</label>
+            <input type="text" id="weedingTime" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="weedingMethod">除草方式：</label>
+            <input type="text" id="weedingMethod" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="herbicideType">除草剂种类：</label>
+            <input type="text" id="herbicideType" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="pesticideAmount">用药量/亩：</label>
+            <input type="text" id="pesticideAmount" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="unit">计量单位：</label>
+            <input type="text" id="weeding_unit" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="pesticideRegNumber">农药登记证号：</label>
+            <input type="text" id="pesticideRegNumber" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="pesticideManufacturer">农药生产厂家：</label>
+            <input type="text" id="pesticideManufacturer" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="pesticideProdDate">农药生产日期：</label>
+            <input type="text" id="pesticideProdDate" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="pesticidePurchaseDate">农药采购日期：</label>
+            <input type="text" id="pesticidePurchaseDate" class="editable">
+          </div>
+
+          <div id="weedingStatusMessage" class="status-message"></div>
+
+          <div class="button-group">
+            <button onclick="generateWeedingData()">调用 Dify 生成数据</button>
+            <button onclick="saveWeedingToDb()">保存到数据库</button>
+            <button onclick="clearWeedingForm()">清除表单</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 生长调节剂信息表单 -->
+      <div class="form-container">
+        <div class="card-header">生长调节剂信息录入</div>
+        <div class="card-body">
+          <div class="form-group">
+            <label for="grBatchNumber">批次号：</label>
+            <input type="text" id="grBatchNumber" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="grMedicineName">药材名称：</label>
+            <input type="text" id="grMedicineName" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="grType">生长调节剂种类：</label>
+            <input type="text" id="grType" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="grApplicationTime">施用时间：</label>
+            <input type="text" id="grApplicationTime" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="grMethod">施肥方式：</label>
+            <input type="text" id="grMethod" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="grAmount">施肥量/亩：</label>
+            <input type="text" id="grAmount" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="grUnit">计量单位：</label>
+            <input type="text" id="grUnit" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="grRegNumber">登记证号：</label>
+            <input type="text" id="grRegNumber" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="grManufacturer">生产厂家：</label>
+            <input type="text" id="grManufacturer" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="grProductionDate">生产日期：</label>
+            <input type="text" id="grProductionDate" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="grPurchaseDate">采购日期：</label>
+            <input type="text" id="grPurchaseDate" class="editable">
+          </div>
+
+          <div id="growthRegulatorStatusMessage" class="status-message"></div>
+
+          <div class="button-group">
+            <button onclick="generateGrowthRegulatorData()">调用 Dify 生成数据</button>
+            <button onclick="saveGrowthRegulatorToDb()">保存到数据库</button>
+            <button onclick="clearGrowthRegulatorForm()">清除表单</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 病害防治信息表单 -->
+      <div class="form-container">
+        <div class="card-header">病害防治信息录入</div>
+        <div class="card-body">
+          <div class="form-group">
+            <label for="diseaseBatchNumber">批次号：</label>
+            <input type="text" id="diseaseBatchNumber" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="diseaseMedicineName">药材名称：</label>
+            <input type="text" id="diseaseMedicineName" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="mainDiseaseTypes">主要病害种类：</label>
+            <input type="text" id="mainDiseaseTypes" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="hazardousParts">危害部位：</label>
+            <input type="text" id="hazardousParts" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="preventionEndTime">防治结束时间：</label>
+            <input type="text" id="preventionEndTime" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="preventionMethod">防治方式：</label>
+            <input type="text" id="preventionMethod" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="pesticideType">农药种类：</label>
+            <input type="text" id="pesticideType" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="pesticideAmountPerAcre">用药量/亩：</label>
+            <input type="text" id="pesticideAmountPerAcre" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="unit">计量单位：</label>
+            <input type="text" id="disease_unit" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="pesticideRegistrationNumber">农药登记证号：</label>
+            <input type="text" id="pesticideRegistrationNumber" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="pesticideManufacturer">农药生产厂家：</label>
+            <input type="text" id="pesticideManufacturer" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="pesticideProductionDate">农药生产日期：</label>
+            <input type="text" id="pesticideProductionDate" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="pesticidePurchaseDate">农药采购日期：</label>
+            <input type="text" id="pesticidePurchaseDate" class="editable">
+          </div>
+
+          <div id="diseaseStatusMessage" class="status-message"></div>
+
+          <div class="button-group">
+            <button onclick="generateDiseaseData()">调用 Dify 生成数据</button>
+            <button onclick="saveDiseaseToDb()">保存到数据库</button>
+            <button onclick="clearDiseaseForm()">清除表单</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 虫害防治信息表单 -->
+      <div class="form-container">
+        <div class="card-header">虫害防治信息录入</div>
+        <div class="card-body">
+          <div class="form-group">
+            <label for="pestBatchNumber">批次号：</label>
+            <input type="text" id="pestBatchNumber" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="pestMedicineName">药材名称：</label>
+            <input type="text" id="pestMedicineName" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="mainPestTypes">主要虫害种类：</label>
+            <input type="text" id="mainPestTypes" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="hazardousParts">危害部位：</label>
+            <input type="text" id="pest_hazardousParts" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="preventionTime">防治时间：</label>
+            <input type="text" id="preventionTime" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="preventionMethod">防治方式：</label>
+            <input type="text" id="preventionMethod" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="pesticideType">农药种类：</label>
+            <input type="text" id="pesticideType" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="pesticideAmount">用药量/亩：</label>
+            <input type="text" id="pesticideAmount" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="pesticideUnit">计量单位：</label>
+            <input type="text" id="pesticideUnit" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="pesticideRegNumber">农药登记证号：</label>
+            <input type="text" id="pesticideRegNumber" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="pesticideManufacturer">农药生产厂家：</label>
+            <input type="text" id="pesticideManufacturer" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="pesticideProdDate">农药生产日期：</label>
+            <input type="text" id="pesticideProdDate" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="pesticidePurchaseDate">农药采购日期：</label>
+            <input type="text" id="pesticidePurchaseDate" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="pesticidePurchaser">农药采购人员：</label>
+            <input type="text" id="pesticidePurchaser" class="editable">
+          </div>
+
+          <div id="pestStatusMessage" class="status-message"></div>
+
+          <div class="button-group">
+            <button onclick="generatePestData()">调用 Dify 生成数据</button>
+            <button onclick="savePestToDb()">保存到数据库</button>
+            <button onclick="clearPestForm()">清除表单</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 采收信息表单 -->
+      <div class="form-container">
+        <div class="card-header">采收信息录入</div>
+        <div class="card-body">
+          <div class="form-group">
+            <label for="harvestBatchNumber">批次号：</label>
+            <input type="text" id="harvestBatchNumber" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="harvestMedicineName">药材名称：</label>
+            <input type="text" id="harvestMedicineName" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="plantingBatchNumber">种植批号：</label>
+            <input type="text" id="plantingBatchNumber" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="harvestPart">采收部位：</label>
+            <input type="text" id="harvestPart" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="harvestTime">采收时间：</label>
+            <input type="text" id="harvestTime" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="harvestMethod">采收方式：</label>
+            <input type="text" id="harvestMethod" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="harvestAreaAcre">采收面积(亩)：</label>
+            <input type="text" id="harvestAreaAcre" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="harvestYield">采收产量：</label>
+            <input type="text" id="harvestYield" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="imageData">影像资料：</label>
+            <input type="text" id="imageData" class="editable">
+          </div>
+
+          <div id="harvestStatusMessage" class="status-message"></div>
+
+          <div class="button-group">
+            <button onclick="generateHarvestData()">调用 Dify 生成数据</button>
+            <button onclick="saveHarvestToDb()">保存到数据库</button>
+            <button onclick="clearHarvestForm()">清除表单</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 加工信息表单 -->
+      <div class="form-container">
+        <div class="card-header">加工信息录入</div>
+        <div class="card-body">
+          <div class="form-group">
+            <label for="processingBatchNumber">批次号：</label>
+            <input type="text" id="processingBatchNumber" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="processingMedicineName">药材名称：</label>
+            <input type="text" id="processingMedicineName" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="harvestBatchNumber">采收批号：</label>
+            <input type="text" id="processing_harvestBatchNumber" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="processingDate">加工日期：</label>
+            <input type="text" id="processingDate" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="processingGrade">加工等级：</label>
+            <input type="text" id="processingGrade" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="processingMethod">加工方法：</label>
+            <input type="text" id="processingMethod" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="preProcessingWeight">加工前重量(kg)：</label>
+            <input type="text" id="preProcessingWeight" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="nonMedicinalWeight">非药用部位重量(kg)：</label>
+            <input type="text" id="nonMedicinalWeight" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="postProcessingWeight">加工后总重量(kg)：</label>
+            <input type="text" id="postProcessingWeight" class="editable">
+          </div>
+
+          <div id="processingStatusMessage" class="status-message"></div>
+
+          <div class="button-group">
+            <button onclick="generateProcessingData()">调用 Dify 生成数据</button>
+            <button onclick="saveProcessingToDb()">保存到数据库</button>
+            <button onclick="clearProcessingForm()">清除表单</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 销售运输信息表单 -->
+      <div class="form-container">
+        <div class="card-header">销售运输信息录入</div>
+        <div class="card-body">
+          <div class="form-group">
+            <label for="transportMedicinalMaterial">药材名称：</label>
+            <input type="text" id="transportMedicinalMaterial" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="processingBatchNumber">加工批号：</label>
+            <input type="text" id="sales_processingBatchNumber" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="mofcomVarietyCode">商务部品种代码：</label>
+            <input type="text" id="mofcomVarietyCode" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="customerName">客户名称：</label>
+            <input type="text" id="customerName" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="salesDate">销售日期：</label>
+            <input type="text" id="salesDate" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="salesQuantityKg">销售数量(kg)：</label>
+            <input type="text" id="salesQuantityKg" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="enterpriseBarcode">企业条形码：</label>
+            <input type="text" id="enterpriseBarcode" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="taiwanRegionCode">台湾地区代码：</label>
+            <input type="text" id="taiwanRegionCode" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="customsCode">海关码：</label>
+            <input type="text" id="customsCode" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="accompanyingDocumentNumber">随货同行单据号：</label>
+            <input type="text" id="accompanyingDocumentNumber" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="transportationMethod">运输方式：</label>
+            <input type="text" id="transportationMethod" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="securityMeasures">安保措施：</label>
+            <input type="text" id="securityMeasures" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="securityContractNumber">安保合同号：</label>
+            <input type="text" id="securityContractNumber" class="editable">
+          </div>
+          <div class="form-group">
+            <label for="transportationTime">运输时间：</label>
+            <input type="text" id="transportationTime" class="editable">
+          </div>
+
+          <div id="salesTransportStatusMessage" class="status-message"></div>
+
+          <div class="button-group">
+            <button onclick="generateSalesTransportData()">调用 Dify 生成数据</button>
+            <button onclick="saveSalesTransportToDb()">保存到数据库</button>
+            <button onclick="clearSalesTransportForm()">清除表单</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/utils.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+</html>
